@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Localización en Guadalajara, Jalisco — Equipo Rojem</title>
+
+  <!-- Leaflet para mapas interactivos de Guadalajara y Jalisco -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --danger: #f43f5e;
+      --warning: #f59e0b;
+      --border: rgba(148, 163, 184, 0.18);
+      --radius: 16px;
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+    }
+
+    body.hacker-mode {
+      --bg: #050907;
+      --surface: #0a140f;
+      --surface-2: #102219;
+      --text: #dcfce7;
+      --muted: #86efac;
+      --accent: #00ff88;
+      --accent-2: #4ade80;
+      --border: rgba(0, 255, 136, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    /* Barra de navegación */
+    header.navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(11, 17, 32, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 1.5rem;
+    }
+
+    body.hacker-mode header.navbar {
+      background: rgba(5, 9, 7, 0.9);
+    }
+
+    .nav-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.92rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .nav-links a:hover {
+      background: var(--surface-2);
+      color: var(--accent);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 0.5rem 0.95rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s, background 0.2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #06101d;
+      border-color: transparent;
+    }
+
+    main {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    section.page-section {
+      padding: 2.5rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    section.page-section:last-of-type {
+      border-bottom: none;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 0.85rem;
+    }
+
+    h1.hero-title {
+      font-size: clamp(2rem, 4.5vw, 3.25rem);
+      line-height: 1.15;
+      margin-bottom: 1rem;
+    }
+
+    h2.section-title {
+      font-size: clamp(1.55rem, 3vw, 2.2rem);
+      margin-bottom: 0.65rem;
+    }
+
+    h3.card-title {
+      font-size: 1.15rem;
+      margin-bottom: 0.5rem;
+      color: var(--accent);
+    }
+
+    p.lead {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 78ch;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Portada */
+    .cover-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .cover-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .meta-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+      box-shadow: var(--shadow);
+    }
+
+    .meta-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .meta-value {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .map-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .map-canvas {
+      width: 100%;
+      height: 340px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface-2);
+      position: relative;
+    }
+
+    .map-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.85rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Tarjetas y cuadrículas */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card p, .card li {
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .card ul {
+      padding-left: 1.15rem;
+      margin-top: 0.4rem;
+    }
+
+    /* Checklist interactivo */
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.55rem 0;
+      border-bottom: 1px dashed var(--border);
+      cursor: pointer;
+    }
+
+    .checklist-item:last-child {
+      border-bottom: none;
+    }
+
+    .progress-wrap {
+      margin-top: 1rem;
+      background: var(--surface-2);
+      border-radius: 999px;
+      height: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.3s ease;
+    }
+
+    /* Filtros de lluvia de ideas */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #06101d;
+      border-color: transparent;
+    }
+
+    /* Avatares de equipo (solo nombre, sin apellidos) */
+    .avatar-circle {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin: 0 auto 0.85rem;
+      border: 3px solid var(--accent);
+    }
+
+    .member-card {
+      text-align: center;
+    }
+
+    .contact-list {
+      list-style: none !important;
+      padding-left: 0 !important;
+      margin-top: 0.75rem;
+      text-align: left;
+    }
+
+    .contact-list li {
+      padding: 0.3rem 0;
+      font-size: 0.9rem;
+    }
+
+    .tag-risk {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      margin-bottom: 0.5rem;
+      background: rgba(244, 63, 94, 0.16);
+      color: #fda4af;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 860px) {
+      .cover-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#portada" class="brand">EQUIPO ROJEM · GDL, JALISCO</a>
+      <nav class="nav-links">
+        <a href="#portada">1. Portada</a>
+        <a href="#introduccion">2. Introducción</a>
+        <a href="#desarrollo">3. Desarrollo</a>
+        <a href="#nosotros">4. Nosotros (UVM)</a>
+      </nav>
+      <button id="modeToggle" class="btn" type="button">Modo Hacker</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. PORTADA -->
+    <section id="portada" class="page-section">
+      <div class="cover-grid">
+        <div>
+          <span class="badge">Portada del Proyecto</span>
+          <h1 class="hero-title">Localización en Guadalajara, Jalisco</h1>
+          <p class="lead">
+            Proyecto académico desarrollado por el <strong>Equipo Rojem</strong>, integrando la
+            ubicación geográfica en Guadalajara y Jalisco con la información, ideas, prototipos y
+            reflexiones recabadas en el chat y en el documento del curso.
+          </p>
+
+          <div class="cover-meta">
+            <div class="meta-box">
+              <div class="meta-label">Nombre del Proyecto</div>
+              <div class="meta-value">Localización en Guadalajara, Jalisco</div>
+            </div>
+            <div class="meta-box">
+              <div class="meta-label">Equipo</div>
+              <div class="meta-value">Equipo Rojem</div>
+            </div>
+            <div class="meta-box">
+              <div class="meta-label">Integrantes</div>
+              <div class="meta-value">Román González Contreras y José Olguín Nila</div>
+            </div>
+            <div class="meta-box">
+              <div class="meta-label">Ubicación</div>
+              <div class="meta-value">Guadalajara, Jalisco, México</div>
+            </div>
+          </div>
+
+          <div style="margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.75rem;">
+            <a href="#introduccion" class="btn btn-primary" style="text-decoration:none;">Ir a Introducción</a>
+            <a href="#desarrollo" class="btn" style="text-decoration:none;">Ver Desarrollo</a>
+            <a href="#nosotros" class="btn" style="text-decoration:none;">Conocer al Equipo</a>
+          </div>
+        </div>
+
+        <div class="map-card">
+          <h3 class="card-title">Mapa de Localización: Guadalajara, Jalisco</h3>
+          <div id="mapGuadalajara" class="map-canvas" aria-label="Mapa interactivo de Guadalajara, Jalisco"></div>
+          <div class="map-controls">
+            <span id="coordReadout" style="font-size:0.85rem; color:var(--muted);">
+              Centro: Guadalajara, Jalisco (20.6597° N, 103.3496° O)
+            </span>
+            <button id="btnCenterGdl" class="btn" type="button">Centrar en GDL</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. INTRODUCCIÓN -->
+    <section id="introduccion" class="page-section">
+      <span class="badge">Sección 2 · Introducción</span>
+      <h2 class="section-title">Introducción al Proyecto y Cultura Digital</h2>
+      <p class="lead">
+        Este espacio reúne el contexto de localización en Guadalajara, Jalisco, junto con los
+        objetivos de ciudadanía digital, cultura digital y ciberseguridad abordados en la
+        actividad <em>AP1 Explorando mi actividad digital</em> y en la <em>Plantilla B3 (A8.1, A9.1)</em>.
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title">Propósito y Contexto Local</h3>
+          <p>
+            El proyecto parte de la localización en <strong>Guadalajara, Jalisco</strong>, vinculando el
+            entorno cotidiano y académico de los estudiantes con el análisis de la actividad en línea,
+            las normas y valores digitales, y la prevención de riesgos tecnológicos.
+          </p>
+          <ul>
+            <li><strong>Equipo del proyecto:</strong> Equipo Rojem (Román González Contreras y José Olguín Nila).</li>
+            <li><strong>Enfoque temático:</strong> Ciudadanía digital, cultura digital y ciberseguridad con estilo claro y confiable.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">El Factor Humano en la Ciberseguridad</h3>
+          <p>
+            De acuerdo con la reflexión del documento del prototipo, la ciberseguridad ya no es exclusiva
+            de especialistas o grandes corporaciones, sino parte de la privacidad y seguridad personal.
+            El eslabón más vulnerable —y a la vez más poderoso— es el <strong>factor humano</strong>.
+          </p>
+          <p style="margin-top:0.65rem;">
+            La mayoría de los ataques ocurren por ingeniería social, confianza, prisa o descuido.
+            Protegerse implica desarrollar pensamiento crítico digital y hábitos diarios de prevención.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. DESARROLLO -->
+    <section id="desarrollo" class="page-section">
+      <span class="badge">Sección 3 · Desarrollo del Proyecto</span>
+      <h2 class="section-title">Desarrollo: Ideas, Prototipo, Seguridad y Avances</h2>
+      <p class="lead">
+        Aquí se consolida la información trabajada en las lecciones 8 y 9, la lluvia de ideas en
+        Whiteboard, el boceto y wireframe de ciberseguridad, y las referencias de trabajo vistas en el chat.
+      </p>
+
+      <!-- Definición de idea y estilo -->
+      <div class="grid-3">
+        <div class="card">
+          <h3 class="card-title">Lección 8: Idea y Estilo</h3>
+          <ul>
+            <li><strong>Tema principal:</strong> Ciberseguridad y protección digital.</li>
+            <li><strong>Emociones a transmitir:</strong> Confianza y seguridad para el espectador.</li>
+            <li><strong>Estilo visual:</strong> Elegante y minimalista (con opción de modo Dual / Hacker).</li>
+            <li><strong>Recurso visual:</strong> <code>Gemini_Generated_Image_2p4pk92p4pk92p4p.jpg</code>.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Lección 9: Boceto y Wireframe</h3>
+          <ul>
+            <li><strong>Estructura:</strong> Barra de navegación, héroe, Tríada CIA, matriz de amenazas (2x2), checklist de higiene y equipo.</li>
+            <li><strong>Tríada CIA:</strong> Confidencialidad, Integridad y Disponibilidad.</li>
+            <li><strong>Amenazas clave:</strong> Phishing, Ransomware, Malware e Ingeniería Social.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Registro de Archivos y Actividad</h3>
+          <ul>
+            <li><strong>AP1:</strong> <em>Explorando mi actividad digital</em> (reflexión en Word y cuestionario diagnóstico).</li>
+            <li><strong>Plantillas y entregas:</strong> <code>02 CDIA B1L2L3 Plantilla INSANOS.docx</code>, <code>CDIA B2L4L5 Plantilla.docx</code>, <code>09 CDIA B3 Plantilla Prototipo.docx</code>, <code>09 CDIA B3 Plantilla Prototipo 2.docx</code> y <code>Reflexion_Final_-_Juan_Pablo_Rubio_Rico.docx</code>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Lluvia de ideas interactiva (Whiteboard) -->
+      <div class="card" style="margin-top: 1.5rem;">
+        <h3 class="card-title">Lluvia de Ideas del Whiteboard (Interactiva)</h3>
+        <p>Filtra las propuestas registradas en el tablero de lluvia de ideas del prototipo:</p>
+
+        <div class="filter-bar">
+          <button class="btn filter-btn active" data-filter="all" type="button">Todas</button>
+          <button class="btn filter-btn" data-filter="interactivo" type="button">Interactivas y Simuladores</button>
+          <button class="btn filter-btn" data-filter="guia" type="button">Guías y Prevención</button>
+          <button class="btn filter-btn" data-filter="diseno" type="button">Interfaz y Visuales</button>
+        </div>
+
+        <div id="ideasContainer" class="grid-2"></div>
+      </div>
+
+      <!-- Checklist interactivo de higiene digital -->
+      <div class="grid-2" style="margin-top: 1.5rem;">
+        <div class="card">
+          <h3 class="card-title">Checklist Interactivo de Higiene Cibernética</h3>
+          <p>Marca las medidas activas para calcular el nivel de protección en tiempo real:</p>
+
+          <div id="checklistBox" style="margin-top: 0.75rem;">
+            <label class="checklist-item">
+              <input type="checkbox" class="sec-check" checked />
+              <span>Usar autenticación en dos pasos (2FA)</span>
+            </label>
+            <label class="checklist-item">
+              <input type="checkbox" class="sec-check" checked />
+              <span>Emplear contraseñas seguras o gestor de contraseñas</span>
+            </label>
+            <label class="checklist-item">
+              <input type="checkbox" class="sec-check" checked />
+              <span>Mantener actualizados los sistemas operativos y parches</span>
+            </label>
+            <label class="checklist-item">
+              <input type="checkbox" class="sec-check" />
+              <span>Realizar copias de seguridad periódicas (regla 3-2-1)</span>
+            </label>
+          </div>
+
+          <div class="progress-wrap">
+            <div id="secProgressBar" class="progress-bar"></div>
+          </div>
+          <p id="secProgressText" style="margin-top: 0.6rem; font-weight: 700; color: var(--accent);">
+            Nivel de protección: 75%
+          </p>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Vectores de Ataque Identificados</h3>
+          <p>Resumen de riesgos analizados en el prototipo:</p>
+          <ul style="margin-top: 0.75rem;">
+            <li><span class="tag-risk">RIESGO ALTO</span> <strong>Phishing:</strong> Suplantación de identidad mediante correos o mensajes engañosos.</li>
+            <li><span class="tag-risk">RIESGO CRÍTICO</span> <strong>Ransomware:</strong> Secuestro y cifrado malicioso de archivos o sistemas.</li>
+            <li><span class="tag-risk">RIESGO ALTO</span> <strong>Malware:</strong> Troyanos, spyware o gusanos en equipos vulnerables.</li>
+            <li><span class="tag-risk">RIESGO MEDIO-ALTO</span> <strong>Ingeniería Social:</strong> Manipulación psicológica para obtener información o accesos.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. NOSOTROS -->
+    <section id="nosotros" class="page-section">
+      <span class="badge">Sección 4 · Nosotros</span>
+      <h2 class="section-title">Nosotros: Estudiantes de UVM en Jalisco</h2>
+      <p class="lead">
+        Conoce al equipo con avatares, mostrando únicamente el nombre (sin apellidos), originarios de
+        <strong>Jalisco</strong>, estudiantes de <strong>UVM</strong>, con datos de contacto ficticios y
+        sin matrícula, acompañado del mapa del estado de Jalisco.
+      </p>
+
+      <div class="grid-2">
+        <!-- Integrante 1: Román -->
+        <div class="card member-card">
+          <div class="avatar-circle" style="background: rgba(56, 189, 248, 0.18); color: #38bdf8;">
+            R
+          </div>
+          <h3 class="card-title" style="margin-bottom: 0.25rem;">Román</h3>
+          <p style="font-size: 0.9rem; color: var(--text);">Estudiante de UVM · Jalisco</p>
+          <ul class="contact-list">
+            <li><strong>Institución:</strong> UVM</li>
+            <li><strong>Estado:</strong> Jalisco, México</li>
+            <li><strong>Teléfono ficticio:</strong> +52 (33) 5550-1924</li>
+            <li><strong>Correo ficticio:</strong> roman.jalisco.ficticio@ejemplo.mx</li>
+          </ul>
+        </div>
+
+        <!-- Integrante 2: José -->
+        <div class="card member-card">
+          <div class="avatar-circle" style="background: rgba(34, 197, 94, 0.18); color: #4ade80;">
+            J
+          </div>
+          <h3 class="card-title" style="margin-bottom: 0.25rem;">José</h3>
+          <p style="font-size: 0.9rem; color: var(--text);">Estudiante de UVM · Jalisco</p>
+          <ul class="contact-list">
+            <li><strong>Institución:</strong> UVM</li>
+            <li><strong>Estado:</strong> Jalisco, México</li>
+            <li><strong>Teléfono ficticio:</strong> +52 (33) 5550-8471</li>
+            <li><strong>Correo ficticio:</strong> jose.jalisco.ficticio@ejemplo.mx</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Mapa de Jalisco -->
+      <div class="map-card" style="margin-top: 1.5rem;">
+        <h3 class="card-title">Mapa del Estado de Jalisco</h3>
+        <div id="mapJalisco" class="map-canvas" aria-label="Mapa interactivo del estado de Jalisco"></div>
+        <div class="map-controls">
+          <span style="font-size:0.85rem; color:var(--muted);">
+            Región: Jalisco, México (Guadalajara, Zapopan, Tlaquepaque, Puerto Vallarta, Chapala)
+          </span>
+          <button id="btnCenterJalisco" class="btn" type="button">Centrar en Jalisco</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Proyecto: Localización en Guadalajara, Jalisco · Equipo Rojem (Román González Contreras y José Olguín Nila) · Estudiantes UVM · Jalisco
+  </footer>
+
+  <script>
+    // 1. Modo Dual (Claro/Oscuro base vs Modo Hacker)
+    const modeToggle = document.getElementById("modeToggle");
+    modeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("hacker-mode");
+      const isHacker = document.body.classList.contains("hacker-mode");
+      modeToggle.textContent = isHacker ? "Modo Estándar" : "Modo Hacker";
+    });
+
+    // 2. Lluvia de ideas del Whiteboard
+    const ideasData = [
+      {
+        title: "Centro de Operaciones de Seguridad (SOC) Simulado",
+        category: "interactivo",
+        desc: "Tablero estilo monitor en tiempo real para observar cómo se detectan y frenan ciberataques."
+      },
+      {
+        title: "Portal Educativo Interactivo ('Aprende Jugando')",
+        category: "interactivo",
+        desc: "Espacio para usuarios sin conocimientos técnicos que enseña a identificar riesgos cotidianos."
+      },
+      {
+        title: "Probador de Fortaleza de Contraseñas (Local)",
+        category: "interactivo",
+        desc: "Campo de prueba 100% local (sin enviar datos a servidores) que estima tiempos de descifrado y sugiere mejoras."
+      },
+      {
+        title: "Simulador '¿Es Phishing o es Real?'",
+        category: "interactivo",
+        desc: "Mini juego con ejemplos de correos, mensajes o páginas para detectar intentos de engaño."
+      },
+      {
+        title: "Bot de Primeros Auxilios Cibernéticos",
+        category: "guia",
+        desc: "Guía paso a paso para actuar ante emergencias reales como cuentas comprometidas o enlaces sospechosos."
+      },
+      {
+        title: "Guía de Supervivencia Digital y Glosario de Amenazas",
+        category: "guia",
+        desc: "Manual práctico por perfiles y tarjetas visuales sobre malware, cómo actúa y cómo prevenirlo."
+      },
+      {
+        title: "Modo Dual y Micro-interacciones de Cifrado",
+        category: "diseno",
+        desc: "Alternancia visual y efectos de decodificación en títulos para reforzar la temática de seguridad."
+      },
+      {
+        title: "Mapa Conceptual de 'Huella Digital'",
+        category: "diseno",
+        desc: "Visualización de servicios cotidianos (redes, compras, banca) y los datos expuestos en cada uno."
+      }
+    ];
+
+    const ideasContainer = document.getElementById("ideasContainer");
+    const filterBtns = document.querySelectorAll(".filter-btn");
+
+    function renderIdeas(filter = "all") {
+      const filtered = filter === "all"
+        ? ideasData
+        : ideasData.filter((item) => item.category === filter);
+
+      ideasContainer.innerHTML = filtered
+        .map(
+          (idea) => `
+          <div class="card" style="background: var(--surface-2);">
+            <h4 style="color: var(--accent); margin-bottom: 0.35rem;">${idea.title}</h4>
+            <p>${idea.desc}</p>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderIdeas(btn.dataset.filter);
+      });
+    });
+
+    renderIdeas("all");
+
+    // 3. Checklist interactivo de seguridad
+    const checkboxes = document.querySelectorAll(".sec-check");
+    const progressBar = document.getElementById("secProgressBar");
+    const progressText = document.getElementById("secProgressText");
+
+    function updateSecurityLevel() {
+      const total = checkboxes.length;
+      const checked = Array.from(checkboxes).filter((c) => c.checked).length;
+      const pct = Math.round((checked / total) * 100);
+      progressBar.style.width = `${pct}%`;
+      progressText.textContent = `Nivel de protección: ${pct}% (${checked} de ${total} medidas activas)`;
+    }
+
+    checkboxes.forEach((cb) => cb.addEventListener("change", updateSecurityLevel));
+    updateSecurityLevel();
+
+    // 4. Mapas de Guadalajara y Jalisco (con respaldo si no hay conexión a tiles)
+    function initMaps() {
+      if (typeof L === "undefined") {
+        document.getElementById("mapGuadalajara").innerHTML =
+          "<div style='padding:1.5rem;'>Mapa de Guadalajara, Jalisco · Lat: 20.6597, Lng: -103.3496</div>";
+        document.getElementById("mapJalisco").innerHTML =
+          "<div style='padding:1.5rem;'>Mapa del Estado de Jalisco · Centro: Guadalajara</div>";
+        return;
+      }
+
+      const mapGdl = L.map("mapGuadalajara").setView([20.6597, -103.3496], 12);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(mapGdl);
+
+      L.marker([20.6597, -103.3496])
+        .addTo(mapGdl)
+        .bindPopup("<strong>Guadalajara, Jalisco</strong><br/>Proyecto Equipo Rojem")
+        .openPopup();
+
+      document.getElementById("btnCenterGdl").addEventListener("click", () => {
+        mapGdl.setView([20.6597, -103.3496], 12);
+      });
+
+      const mapJal = L.map("mapJalisco").setView([20.6597, -103.3496], 7);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(mapJal);
+
+      const puntosJalisco = [
+        { name: "Guadalajara", coords: [20.6597, -103.3496] },
+        { name: "Zapopan", coords: [20.7214, -103.3918] },
+        { name: "Tlaquepaque", coords: [20.6409, -103.2933] },
+        { name: "Puerto Vallarta", coords: [20.6534, -105.2253] },
+        { name: "Chapala", coords: [20.2966, -103.1922] }
+      ];
+
+      puntosJalisco.forEach((p) => {
+        L.marker(p.coords).addTo(mapJal).bindPopup(`<strong>${p.name}, Jalisco</strong>`);
+      });
+
+      document.getElementById("btnCenterJalisco").addEventListener("click", () => {
+        mapJal.setView([20.6597, -103.3496], 7);
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", initMaps);
+  </script>
+</body>
+</html>
